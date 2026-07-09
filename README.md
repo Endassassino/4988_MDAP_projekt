@@ -1,5 +1,3 @@
-# SARS-CoV-2 Variant Analysis Pipeline
-
 ## Opis projektu
 
 Projekt przedstawia implementację skalowalnego i reprodukowalnego potoku analizy wariantów genetycznych wirusa SARS-CoV-2 z wykorzystaniem systemu zarządzania przepływami pracy (WMS) **Snakemake**.
