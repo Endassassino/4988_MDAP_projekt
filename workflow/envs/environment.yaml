@@ -1,0 +1,16 @@
+name: sarscov2_pipeline
+
+channels:
+  - conda-forge
+  - bioconda
+  - defaults
+
+dependencies:
+  - fastqc
+  - multiqc
+  - bwa
+  - samtools
+  - bcftools
+  - htslib
+  - sra-tools
+  - pandas

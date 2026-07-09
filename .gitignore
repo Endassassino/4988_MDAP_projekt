@@ -1,0 +1,41 @@
+# Results - ignore large files but keep reports
+results/*
+!results/reports/
+!results/reports/*.html
+!results/reports/*.png
+
+# Logs
+logs/
+
+# Benchmarks
+benchmark/# Raw sequencing data
+data/raw/*.fastq
+data/raw/*.fastq.gz
+
+# Intermediate files
+data/trimmed/
+
+# Alignment files
+*.sam
+*.bam
+*.bai
+
+results/
+
+logs/
+
+benchmark/
+
+# Variant files
+*.vcf
+*.vcf.gz
+*.bcf
+*.csi
+*.tbi
+
+# Snakemake files
+.snakemake/
+*.snakemake_timestamp
+
+# Conda environments
+.env/

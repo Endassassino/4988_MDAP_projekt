@@ -1,31 +1,91 @@
+# SARS-CoV-2 Variant Analysis Pipeline
+
 ## Opis projektu
 
-Pipeline służy do automatycznej identyfikacji wariantów genetycznych wirusa SARS-CoV-2 na podstawie danych sekwencjonowania typu paired-end.
+Projekt przedstawia implementację skalowalnego i reprodukowalnego potoku analizy wariantów genetycznych wirusa SARS-CoV-2 z wykorzystaniem systemu zarządzania przepływami pracy (WMS) **Snakemake**.
 
-Workflow został zaimplementowany w systemie WMS:
+Celem projektu jest automatyzacja procesu:
 
-- Snakemake
+- pobierania danych sekwencjonowania,
+- kontroli jakości odczytów,
+- przygotowania genomu referencyjnego,
+- mapowania odczytów do genomu SARS-CoV-2,
+- identyfikacji wariantów genetycznych,
+- generowania raportów wynikowych.
 
-Pipeline realizuje:
+Pipeline został przygotowany zgodnie z zasadami reprodukowalności analiz bioinformatycznych:
+- wersjonowanie kodu poprzez Git,
+- izolowane środowisko Conda,
+- automatyczne śledzenie zależności pomiędzy etapami,
+- możliwość ponownego uruchomienia tylko niezakończonych etapów.
 
-- pobranie danych sekwencjonowania,
-- kontrolę jakości odczytów,
-- mapowanie do genomu referencyjnego,
-- sortowanie i indeksowanie BAM,
-- identyfikację wariantów,
-- filtrowanie wariantów,
-- generowanie raportów.
+---
+
+# Dane wejściowe
+
+## Dane sekwencjonowania
+
+Dane wejściowe pochodzą z NCBI SRA.
+
+Źródło:
+
+- Biosample: `SAMN33344176`
+
+Próbki wykorzystywane w analizie:
+
+
+SRR23609077
+SRR23609078
+SRR23609079
+SRR23609080
+SRR23609081
+SRR23609082
+SRR23609083
+SRR23609084
+SRR23609085
+SRR23609086
+
+
+Dane są typu:
+
+- paired-end sequencing
+- format FASTQ.gz
+
+Pliki FASTQ nie są przechowywane w repozytorium GitHub.
+
+---
+
+## Genom referencyjny
+
+Referencja:
+
+
+SARS-CoV-2 Wuhan-Hu-1
+NC_045512.2
+
+
+Plik:
+
+
+data/reference/corona.fasta
+
+
+Wykorzystywany do:
+
+- indeksowania BWA,
+- mapowania odczytów,
+- identyfikacji wariantów.
 
 ---
 
 # Struktura projektu
+
 
 SARSCoV2_pipeline/
 
 ├── Snakefile
 ├── config.yaml
 ├── README.md
-├── .gitignore
 │
 ├── config/
 │ └── samples.tsv
@@ -43,7 +103,9 @@ SARSCoV2_pipeline/
 │
 ├── data/
 │ ├── raw/
+│ ├── trimmed/
 │ └── reference/
+│ └── corona.fasta
 │
 ├── results/
 │
@@ -51,127 +113,210 @@ SARSCoV2_pipeline/
 │
 └── benchmark/
 
----
-
-# Dane wejściowe
-
-## Sekwencje
-
-Źródło:
-
-NCBI SRA
-
-Biosample:
-
-SAMN33344176
-
-Format:
-
-FASTQ paired-end
-
-Przykład:
-
-sample_1.fastq.gz
-sample_2.fastq.gz
-
-Lista próbek znajduje się w:
-
-config/samples.tsv
-
----
-
-# Genom referencyjny
-
-Organizm:
-
-SARS-CoV-2
-
-Referencja:
-
-Wuhan-Hu-1
-
-Plik:
-
-data/reference/corona.fasta
 
 ---
 
 # Wymagania
 
-Wymagane programy:
+## Oprogramowanie
 
-- Conda
-- Snakemake
-- Graphviz
+Pipeline wymaga:
 
-Instalacja środowiska:
+- Linux
+- Conda / Miniconda
+- Snakemake >= 9
 
-conda create -n snakemake snakemake
+Wykorzystywane narzędzia:
+
+| Narzędzie | Zastosowanie |
+|-|-|
+| SRA Toolkit | pobieranie danych NCBI |
+| FastQC | kontrola jakości |
+| MultiQC | agregacja raportów QC |
+| BWA | mapowanie odczytów |
+| Samtools | sortowanie i indeksowanie BAM |
+| Bcftools | identyfikacja wariantów |
+
+---
+
+# Instalacja środowiska
+
+Utworzenie środowiska Snakemake:
+
+```bash
+conda create -n snakemake python=3.14 snakemake -c conda-forge -c bioconda
 
 Aktywacja:
 
 conda activate snakemake
 
+Konfiguracja Conda:
+
+conda config --set channel_priority strict
 Uruchomienie pipeline
-Sprawdzenie poprawności
+Test poprawności workflow
+
+Najpierw wykonanie suchego przebiegu:
+
 snakemake -n
-Utworzenie środowiska
-snakemake \
---use-conda \
---conda-create-envs-only
-Uruchomienie analizy
+Pełne wykonanie analizy
+
+Uruchomienie z automatycznym tworzeniem środowisk:
+
 snakemake \
 --use-conda \
 --cores 8
-Generowanie grafu DAG
-snakemake \
---dag | dot \
--Tpng \
--o dag.png
+
+Snakemake automatycznie:
+
+pobierze dane,
+wykona QC,
+przygotuje indeks referencji,
+wykona mapowanie,
+wygeneruje BAM,
+wykona calling wariantów,
+stworzy raport.
+Opis plików konfiguracyjnych
+config.yaml
+
+Główny plik konfiguracyjny pipeline.
+
+Zawiera:
+
+lokalizację tabeli próbek,
+genom referencyjny,
+liczbę wątków,
+parametry filtrowania wariantów.
+
+Przykład:
+
+samples: "config/samples.tsv"
+
+reference:
+  fasta: "data/reference/corona.fasta"
+
+threads:
+  mapping: 8
+
+variants:
+  min_quality: 30
+  min_depth: 10
+samples.tsv
+
+Tabela zawierająca identyfikatory próbek.
+
+Format:
+
+sample
+SRR23609077
+SRR23609078
+SRR23609079
+Etapy pipeline
+1. Pobieranie danych
+
+Reguła:
+
+download.smk
+
+Narzędzia:
+
+prefetch
+fasterq-dump
 
 Wynik:
 
-dag.png
-Raport wykonania
-snakemake \
---report report.html
+data/raw/*.fastq.gz
+2. Kontrola jakości
 
-Wynik:
+Reguła:
 
-report.html
-Wyniki
-Kontrola jakości
+qc.smk
+
+Narzędzia:
+
+FastQC
+MultiQC
+
+Wyniki:
+
 results/qc/
 
 Raport:
 
-multiqc_report.html
-Mapowanie
-results/mapping/
+results/qc/multiqc/multiqc_report.html
+3. Przygotowanie referencji
 
-Pliki:
+Reguła:
 
-*.sorted.bam
-*.sorted.bam.bai
-Warianty
-results/variants/
+mapping.smk
 
-Pliki:
+Tworzony jest indeks BWA:
 
-*.filtered.vcf.gz
-Raport końcowy
+corona.fasta.bwt
+corona.fasta.pac
+corona.fasta.ann
+corona.fasta.amb
+corona.fasta.sa
+4. Mapowanie
+
+Narzędzie:
+
+bwa mem
+
+Wyniki:
+
+results/mapping/*.sam
+5. Sortowanie i indeksowanie BAM
+
+Narzędzie:
+
+samtools
+
+Wyniki:
+
+results/mapping/*.sorted.bam
+results/mapping/*.sorted.bam.bai
+6. Calling wariantów
+
+Reguła:
+
+variant_calling.smk
+
+Narzędzie:
+
+bcftools
+
+Etapy:
+
+mpileup
+call
+filter
+
+Wyniki:
+
+results/variants/*.filtered.vcf.gz
+Wyniki końcowe
+
+Pipeline generuje:
+
+Raport analizy
 results/reports/SARSCoV2_analysis_report.html
-Benchmarkowanie
-
-Pipeline zapisuje informacje o wykonaniu w:
-
-benchmark/
-
-Zawiera:
-
-czas wykonania,
-zużycie pamięci,
-wykorzystanie CPU.
+Raport Snakemake
+results/reports/snakemake_report.html
+Graf DAG
+results/reports/SARSCoV2_DAG.png
 Reprodukowalność
 
-# 4988_MDAP_projekt
+Pipeline zapewnia reprodukowalność poprzez:
+
+wersjonowanie kodu Git,
+pliki konfiguracyjne,
+środowisko Conda,
+automatyczne zarządzanie zależnościami,
+możliwość wznowienia analizy:
+snakemake --use-conda --cores 8 --rerun-incomplete
+Generowanie DAG
+
+Graf zależności workflow:
+
+snakemake --dag | dot -Tpng > results/reports/SARSCoV2_DAG.png

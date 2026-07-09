@@ -1,0 +1,11 @@
+sample	read1	read2
+SRR23609077	data/raw/SRR23609077_1.fastq.gz	data/raw/SRR23609077_2.fastq.gz
+SRR23609078	data/raw/SRR23609078_1.fastq.gz	data/raw/SRR23609078_2.fastq.gz
+SRR23609079	data/raw/SRR23609079_1.fastq.gz	data/raw/SRR23609079_2.fastq.gz
+SRR23609080	data/raw/SRR23609080_1.fastq.gz	data/raw/SRR23609080_2.fastq.gz
+SRR23609081	data/raw/SRR23609081_1.fastq.gz	data/raw/SRR23609081_2.fastq.gz
+SRR23609082	data/raw/SRR23609082_1.fastq.gz	data/raw/SRR23609082_2.fastq.gz
+SRR23609083	data/raw/SRR23609083_1.fastq.gz	data/raw/SRR23609083_2.fastq.gz
+SRR23609084	data/raw/SRR23609084_1.fastq.gz	data/raw/SRR23609084_2.fastq.gz
+SRR23609085	data/raw/SRR23609085_1.fastq.gz	data/raw/SRR23609085_2.fastq.gz
+SRR23609086	data/raw/SRR23609086_1.fastq.gz	data/raw/SRR23609086_2.fastq.gz

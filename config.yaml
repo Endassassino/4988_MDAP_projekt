@@ -1,0 +1,31 @@
+samples: "config/samples.tsv"
+
+reference:
+  fasta: "data/reference/corona.fasta"
+
+
+threads:
+
+  download: 4
+
+  fastqc: 4
+
+  multiqc: 2
+
+  mapping: 8
+
+  samtools: 4
+
+  variant_calling: 4
+
+
+
+variants:
+
+  mpileup_min_mapq: 20
+
+  mpileup_min_baseq: 20
+
+  min_quality: 30
+
+  min_depth: 10
